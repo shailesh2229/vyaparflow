@@ -8,7 +8,7 @@ import { freePort, startPostgres } from "../scripts/postgres.mjs";
 
 const root = path.resolve(import.meta.dirname, ".."), bin = (n) => path.join(root, "node_modules/.bin", n), dir = mkdtempSync(path.join(tmpdir(), "vyapar-e2e-"));
 const postgres = process.env.E2E_DATABASE_URL ? null : await startPostgres({ dir: path.join(dir, "pg"), port: await freePort(5533), database: "vyapar_e2e", persistent: false });
-const env = { ...process.env, DATABASE_URL: process.env.E2E_DATABASE_URL ?? postgres.url, API_PORT: "4187", WEB_ORIGIN: "http://localhost:3187", API_URL: "http://localhost:4187", NEXT_PUBLIC_SOCKET_URL: "http://localhost:4187", DEMO_MODE: "true", AUTO_BACKUP: "off", BACKUP_DIR: path.join(dir, "backups"), NEXT_DIST_DIR: ".next-e2e.nosync", NEXT_TELEMETRY_DISABLED: "1", BILLING_WEBHOOK_SECRET: "e2e-only-webhook-secret", RAZORPAY_KEY_ID: undefined, RESEND_API_KEY: undefined };
+const env = { ...process.env, DATABASE_URL: process.env.E2E_DATABASE_URL ?? postgres.url, API_PORT: "4187", WEB_ORIGIN: "http://localhost:3187", API_URL: "http://localhost:4187", NEXT_PUBLIC_SOCKET_URL: "http://localhost:4187", DEMO_MODE: "true", AUTO_BACKUP: "off", BACKUP_DIR: path.join(dir, "backups"), NEXT_DIST_DIR: ".next-e2e.nosync", NEXT_TELEMETRY_DISABLED: "1", BILLING_WEBHOOK_SECRET: "e2e-only-webhook-secret", RAZORPAY_KEY_ID: undefined, RESEND_API_KEY: undefined, NEXT_PUBLIC_SUPPORT_EMAIL: "", NEXT_PUBLIC_GITHUB_URL: "", NEXT_PUBLIC_PORTFOLIO_URL: "" };
 // The build folder ends in .nosync so that iCloud leaves it alone when the project sits on a synced Desktop.
 const children = [];
 let stopping = false;
