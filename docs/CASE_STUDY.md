@@ -44,7 +44,7 @@ Both were read from a production build on the same machine. The phone has 150 ms
 
 ## What has not been verified
 
-- The Docker images and the GitHub Actions run, which need Docker and a published repository.
+- A deployment on a real server. The Docker images are built and started by GitHub Actions on every push, with sample data only.
 - A real Razorpay test payment, which needs keys.
 - The Hindi and Gujarati wording, by a native speaker.
 - The privacy and terms pages, by a lawyer.

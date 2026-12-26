@@ -41,7 +41,7 @@ These are fixed when the **web app is built**, so changing one needs a new build
 4. Put HTTPS in front of both.
 5. Run the check: `npm run check:live -- https://shop.yourdomain.com`.
 
-With Docker, `compose.yaml` does steps 1 to 3. Set `NODE_ENV=production`, `WEB_ORIGIN`, `POSTGRES_PASSWORD` and `BILLING_WEBHOOK_SECRET` first, and put HTTPS in front. The images have not been tried yet, because Docker wasn't available where this was built.
+With Docker, `compose.yaml` does steps 1 to 3. Set `NODE_ENV=production`, `WEB_ORIGIN`, `POSTGRES_PASSWORD` and `BILLING_WEBHOOK_SECRET` first, and put HTTPS in front. GitHub Actions builds and starts them on every push, in trial mode without HTTPS.
 
 ## Check each part
 
