@@ -7,3 +7,6 @@ node_modules
 next-env.d.ts
 .DS_Store
 .next-e2e.nosync
+.vercel
+.env*
+!.env.example

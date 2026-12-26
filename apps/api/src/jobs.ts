@@ -105,6 +105,9 @@ export async function sweep() {
   for (const orgId of new Set([...overdue, ...expiring, ...ending].map((r) => r.org_id))) publish(orgId, "notifications");
 }
 
+/** The hourly work. Each step on its own, so one that fails doesn't stop the backup. */
+export async function chores(onError: (e: unknown) => void) { for (const step of [refreshSamples, sweep, dailySummaries, tidy, nightlyBackup]) await step().catch(onError); }
+
 export function startWorker(onError: (e: unknown) => void) {
   let stopped = false;
   const loop = async () => {
@@ -114,8 +117,7 @@ export function startWorker(onError: (e: unknown) => void) {
     }
   };
   void loop();
-  // Each step on its own, so one that fails doesn't stop the backup.
-  const run = async () => { for (const step of [refreshSamples, sweep, dailySummaries, tidy, nightlyBackup]) await step().catch(onError); };
+  const run = () => chores(onError);
   void run();
   const timer = setInterval(run, 60 * 60_000);
   return () => { stopped = true; clearInterval(timer); };

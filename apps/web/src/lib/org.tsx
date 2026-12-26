@@ -46,12 +46,16 @@ export function OrgProvider({ children, fallback, failed }: { children: ReactNod
   // The socket only says what changed. Data is refetched through the API, where role checks live.
   useEffect(() => {
     if (!id || !list) return;
-    const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL ?? `${location.protocol}//${location.hostname}:4000`, { withCredentials: true, auth: { orgId: id }, reconnectionDelayMax: 20_000 });
+    const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL ?? `${location.protocol}//${location.hostname}:4000`, { withCredentials: true, auth: { orgId: id }, reconnectionDelayMax: 20_000, transports: ["websocket"] });
     let dropped = false;
     socket.on("changed", (topics: string[]) => { for (const x of topics) void client.invalidateQueries({ queryKey: [id, x] }); });
     socket.on("connect", () => { if (dropped) void client.invalidateQueries({ queryKey: [id] }); dropped = false; });
     socket.on("disconnect", (why) => { dropped = true; if (why === "io server disconnect") { void client.invalidateQueries({ queryKey: ["me"] }); void client.invalidateQueries({ queryKey: [id] }); } });
-    return () => void socket.close();
+    // A tab nobody looks at lets go of its connection after a minute, and catches up when it is opened again.
+    let rest: ReturnType<typeof setTimeout> | undefined;
+    const look = () => { clearTimeout(rest); if (document.hidden) rest = setTimeout(() => { dropped = true; socket.disconnect(); }, 60_000); else if (!socket.active) socket.connect(); };
+    document.addEventListener("visibilitychange", look);
+    return () => { clearTimeout(rest); document.removeEventListener("visibilitychange", look); socket.close(); };
   }, [id, !list, client]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const switchTo = useCallback((next: string) => { rememberOrg(next); setChosen(next); router.push("/app"); }, [router]);

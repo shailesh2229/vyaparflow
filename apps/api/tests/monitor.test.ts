@@ -34,3 +34,13 @@ it("takes a short report from a broken page, and nothing it could be tricked wit
   await expect.poll(() => got.length).toBe(2);
   expect(got).toEqual(["VyaparFlow: TypeError at the page /app/sales/:id", "VyaparFlow: Error at the page /"]);
 });
+it("lets only the scheduler start the nightly work", async () => {
+  const go = (key?: string) => { const q = request(app).get("/api/v1/tasks/nightly"); return key ? q.set("Authorization", `Bearer ${key}`) : q; };
+  expect((await go()).status).toBe(404);
+  env.CRON_SECRET = "only-the-scheduler-knows";
+  try {
+    expect((await go()).status).toBe(404);
+    expect((await go("only-the-scheduler-knowz")).status).toBe(404);
+    expect((await go("only-the-scheduler-knows")).body).toEqual({ failed: 0 });
+  } finally { env.CRON_SECRET = undefined; }
+});

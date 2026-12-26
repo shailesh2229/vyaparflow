@@ -10,6 +10,8 @@ pg.types.setTypeParser(1700, Number);
 
 // The home screen asks about fifteen things at once. Connections are kept between visitors, so the first one after a quiet spell doesn't wait for all of them to open.
 export const pool = new pg.Pool({ connectionString: env.DATABASE_URL, max: 15, idleTimeoutMillis: 5 * 60_000 });
+// A database that sleeps or restarts drops idle connections. The pool opens new ones; without this line the server would stop instead.
+pool.on("error", (e) => console.warn("idle database connection closed:", e.message));
 export const db = drizzle(pool, { schema });
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 export type Db = typeof db | Tx;

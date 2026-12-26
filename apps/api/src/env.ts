@@ -15,6 +15,8 @@ const parsed = z.object({
   DEMO_RESET: z.enum(["daily", "off"]).optional(),
   /** Where to announce errors: a Slack, Discord or similar incoming webhook. */
   ERROR_WEBHOOK_URL: z.url().optional(),
+  /** For a host that sleeps when nobody visits: its scheduler calls /tasks/nightly with this. */
+  CRON_SECRET: z.string().min(16).optional(),
   BILLING_WEBHOOK_SECRET: z.string().min(16).optional(),
   RAZORPAY_KEY_ID: z.string().startsWith("rzp_test_", "Only Razorpay test keys are accepted (they start with rzp_test_)").optional(),
   RAZORPAY_KEY_SECRET: z.string().min(8).optional(),

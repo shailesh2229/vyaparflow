@@ -1,9 +1,12 @@
+import { timingSafeEqual } from "node:crypto";
 import express from "express";
 import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 import { env } from "./env.ts";
+import { chores } from "./jobs.ts";
 import { AppError } from "./lib/errors.ts";
 import { errorHandler } from "./lib/http.ts";
+import { describe, report } from "./lib/monitor.ts";
 import { auth } from "./modules/auth.ts";
 import { docs } from "./modules/docs.ts";
 import { contacts } from "./modules/contacts.ts";
@@ -38,6 +41,13 @@ export function createApp() {
   api.use((_req, res, next) => { res.set("Cache-Control", "no-store"); next(); });
   api.use(express.json({ limit: "2mb" }));
   api.use(docs);
+  api.get("/tasks/nightly", async (req, res) => {
+    const given = Buffer.from(req.headers.authorization ?? ""), want = Buffer.from(`Bearer ${env.CRON_SECRET}`);
+    if (!env.CRON_SECRET || given.length !== want.length || !timingSafeEqual(given, want)) throw new AppError(404, "not_found", "There is nothing at this address.");
+    let failed = 0;
+    await chores((e) => { failed++; console.error("nightly:", e); void report(describe(e), "nightly"); });
+    res.status(failed ? 500 : 200).json({ failed });
+  });
   for (const r of [auth, organizations, locations, products, invoices, contacts, purchases, expenses, reports, subscriptions, misc]) api.use(r);
   app.use("/api/v1", api);
   app.use((_req, _res, next) => next(new AppError(404, "not_found", "There is nothing at this address.")));
