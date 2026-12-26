@@ -1,0 +1,35 @@
+"use client";
+import { t } from "@/lib/i18n";
+import { PLANS, type PlanId } from "@vyapar/shared/access";
+import { Check } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { planLines } from "@/components/plans";
+import { payWithRazorpay } from "@/lib/razorpay";
+import { Badge, Button, Failed, Loading, Modal, Panel, PanelHead } from "@/components/ui";
+import { cn } from "@/lib/cn";
+import { dateLong, tag as money } from "@/lib/format";
+import { useSubmit } from "@/lib/form";
+import { useData, useOrg } from "@/lib/org";
+const Use = ({ label, used, limit }: { label: string; used: number; limit: number | null }) => { const share = limit ? Math.min(100, (used / limit) * 100) : 0; return <div><div className="mb-1.5 flex justify-between"><span>{label}</span><span className="tnum text-ink-2">{used.toLocaleString("en-IN")}{limit ? ` of ${limit.toLocaleString("en-IN")}` : ", no limit"}</span></div>{limit && <div className={cn("h-2 rounded-full", limit && used > limit ? "bg-bad/15" : "bg-ink/10")}><div className={cn("h-full rounded-full", limit && used > limit ? "bg-bad" : share > 80 ? "bg-marigold-deep" : "bg-ink")} style={{ width: `${share}%` }} /></div>}</div>; };
+export default function Billing() {
+  const { can, send, refresh, me, org } = useOrg(), ok = can("subscription.manage"), { data: d, error, refetch } = useData("org", "/subscriptions/current", ok), history = useData<any[]>("org", "/subscriptions/history", ok), [order, setOrder] = useState<any>(null);
+  const start = useSubmit((plan: PlanId) => send("/subscriptions/checkout", { plan }), (o) => (o.simulated ? setOrder(o) : void verify.submit(o)));
+  // Real test-mode checkout: Razorpay's own window takes the payment, then the server checks the signature before the plan changes.
+  const verify = useSubmit(async (o: any) => { const paid = await payWithRazorpay({ key: o.keyId, order: o.orderRef, amount: o.amount, name: org.name, about: `${PLANS[o.plan as PlanId].name}, one month`, email: me.user.email }); if (!paid) return null; await send("/subscriptions/verify", { orderRef: paid.razorpay_order_id, paymentRef: paid.razorpay_payment_id, signature: paid.razorpay_signature }); return o.plan as PlanId; }, async (plan) => { await refresh("org", "notifications"); if (plan) toast.success(`You're on ${PLANS[plan].name}`); });
+  const finish = useSubmit((outcome: "success" | "failure") => send("/subscriptions/simulate", { orderRef: order.orderRef, outcome }).then(() => outcome), async (o) => { await refresh("org", "notifications"); o === "success" ? toast.success(`You're on ${PLANS[order.plan as PlanId].name}`) : toast.error(t("The payment failed. Your plan hasn't changed.")); setOrder(null); });
+  const cancel = useSubmit((end: boolean) => send("/subscriptions/cancel", { end }).then(() => end), (end) => { toast.success(end ? "Your plan will end after this period" : "Your plan continues"); void refresh("org"); });
+  if (!ok) return <Failed error={{ status: 403, message: "Only an owner can see the plan." }} />;
+  if (error && !d) return <Failed error={error} retry={() => void refetch()} />;
+  if (!d) return <Panel><Loading /></Panel>;
+  const p = d.plan, u = d.usage;
+  return (
+    <div className="space-y-5">
+      <Panel className="grid gap-8 p-6 md:grid-cols-2"><div><p className="text-ink-2">{t("Your plan")}</p><p className="flex items-center gap-3 text-[2rem] font-bold leading-tight [font-stretch:88%]">{p.name}{p.status === "past_due" && <Badge tone="bad">Payment due</Badge>}{p.status === "cancelling" && <Badge tone="warn">Ending</Badge>}</p><p className="mt-1 text-ink-2">{p.id === "free" ? t("Free for as long as you like.") : p.status === "past_due" ? `Ended ${dateLong(p.periodEnd)}. Renew within 7 days to keep your limits.` : `${money(p.price)} a month. ${p.status === "cancelling" ? "Ends" : "Paid until"} ${dateLong(p.periodEnd)}.`}</p>{p.id !== "free" && <div className="mt-4 flex gap-2"><Button size="sm" variant="outline" busy={start.busy || verify.busy} onClick={() => void start.submit(p.id)}>Renew a month</Button><Button size="sm" variant="ghost" busy={cancel.busy} onClick={() => void cancel.submit(p.status !== "cancelling")}>{p.status === "cancelling" ? "Keep my plan" : "Cancel plan"}</Button></div>}</div>
+        <div className="space-y-4"><Use label="Products" used={u.products} limit={p.products} /><Use label="Team and open invitations" used={u.members} limit={p.members} /><Use label="Bills this month" used={u.invoicesPerMonth} limit={p.invoicesPerMonth} /></div></Panel>
+      <div className="grid gap-5 md:grid-cols-3">{Object.values(PLANS).map((x) => <Panel key={x.id} className={cn("flex flex-col p-6", x.id === p.id && "shadow-[0_0_0_2px_var(--color-ink)]")}><h2 className="text-[1.25rem]">{x.name}</h2><p className="mt-2"><span className="text-[1.75rem] font-bold [font-stretch:88%]">{money(x.price)}</span>{x.price > 0 && <span className="text-ink-2"> {t("a month")}</span>}</p><ul className="my-5 flex-1 space-y-2">{planLines(x).map((l) => <li key={l} className="flex gap-2.5"><Check className="mt-1 size-4 shrink-0 text-good" strokeWidth={3} />{l}</li>)}</ul>{x.id === p.id ? <Button variant="outline" disabled>Your plan</Button> : x.id === "free" ? <p className="text-[0.875rem] text-ink-2">{t("Cancel your plan to move here. Nothing is deleted; you just can't add past the limits.")}</p> : <Button variant={x.price > p.price ? "primary" : "outline"} busy={start.busy || verify.busy} onClick={() => void start.submit(x.id)}>Switch to {x.name}</Button>}</Panel>)}</div>
+      {!!history.data?.length && <Panel><PanelHead title="Plan payments" /><ul className="border-t border-rule">{history.data.map((h) => <li key={h.id} className="flex items-center justify-between gap-4 border-b border-rule px-5 py-3 last:border-0"><span><span className="font-medium">{PLANS[h.plan as PlanId].name}</span><span className="block text-[0.875rem] text-ink-2">{dateLong(h.createdAt)}</span></span><span className="flex items-center gap-4"><Badge tone={h.status === "paid" ? "good" : h.status === "failed" ? "bad" : "neutral"}>{h.status === "paid" ? "Paid" : h.status === "failed" ? "Failed" : "Not finished"}</Badge><span className="tnum font-semibold">{money(h.amount)}</span></span></li>)}</ul></Panel>}
+      <Modal open={!!order} onClose={() => setOrder(null)} title="Practice payment" sub="No real money moves"><p className="text-ink-2">{t("This stands in for the payment company: it sends the same signed message a real payment would. Add Razorpay test keys to use their checkout instead.")}</p>{order && <p className="my-5 flex items-baseline justify-between rounded-xl bg-desk px-5 py-4"><span>{PLANS[order.plan as PlanId].name}, one month</span><span className="text-[1.5rem] font-bold [font-stretch:88%]">{money(order.amount)}</span></p>}<div className="grid gap-2"><Button size="lg" busy={finish.busy} onClick={() => void finish.submit("success")}>Simulate a successful payment</Button><Button size="lg" variant="outline" disabled={finish.busy} onClick={() => void finish.submit("failure")}>Simulate a failed payment</Button></div></Modal>
+    </div>
+  );
+}

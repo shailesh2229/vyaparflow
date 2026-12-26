@@ -1,0 +1,19 @@
+import { Prose } from "@/components/prose";
+export const metadata = { title: "Architecture" };
+const Box = ({ name, children, className = "" }: { name: string; children: string; className?: string }) => <div className={`rounded-xl bg-page p-4 ring-1 ring-rule-2 ${className}`}><p className="font-semibold text-ink">{name}</p><p className="mt-0.5 text-[0.9375rem] leading-snug">{children}</p></div>;
+const Arrow = ({ children }: { children: string }) => <p className="flex items-center gap-3 py-2 pl-6 text-[0.875rem]"><span aria-hidden className="h-7 border-l-2 border-madder/50" />{children}</p>;
+export default function Architecture() {
+  return <Prose title="Architecture" intro="One web app, one API and one Postgres database. The rules that protect money and stock live in the database and the API, never only in the browser." parts={[
+    { title: "The pieces", id: "pieces", body: <div className="rounded-2xl bg-desk p-4 sm:p-6">
+      <Box name="Browser or installed phone app">Next.js, React and Tailwind. Holds no shop records of its own.</Box><Arrow>HTTPS, one address, session cookie</Arrow>
+      <div className="grid gap-3 sm:grid-cols-2"><Box name="Web server">Next.js. Serves the pages and passes /api/v1 on, so the cookie stays first-party.</Box><Box name="API">Express. Checks the session, membership, role and input on every request.</Box></div><Arrow>SQL, in transactions</Arrow>
+      <div className="grid gap-3 sm:grid-cols-2"><Box name="Postgres">Every shop&apos;s records, the audit log, and the queue of background jobs.</Box><Box name="Worker and live updates">Sends mail, alerts and nightly backups. Socket.IO tells open screens what changed.</Box></div></div> },
+    { title: "Keeping shops apart", body: <><p>Every table that belongs to a shop carries its id, and every route names the permission it needs. Another shop&apos;s record answers &quot;not found&quot;, the same as one that doesn&apos;t exist.</p><p>Links between tables use the shop id and the record id together, so the database itself refuses a bill that points at another shop&apos;s product.</p></> },
+    { title: "Money and stock", body: <ul><li>Amounts are whole paise. The browser and the server share one bill calculation, and the server&apos;s answer is the one that is saved.</li><li>A sale locks its products in a fixed order, so two counters can&apos;t both sell the last packet and can&apos;t deadlock.</li><li>Each change of stock writes a line in a ledger, and the lines always add up to the balance.</li><li>Finished bills are never edited. They are cancelled or returned, and both leave a record.</li></ul> },
+    { title: "Bad connections and double taps", id: "retries", body: <p>The browser sends a key with each bill and payment. If the answer is lost and the shopkeeper presses again, the server recognises the key and returns the first result instead of making a second bill.</p> },
+    { title: "Roles", body: <p>Cost and profit are removed on the server before a reply is sent to staff, so they can&apos;t be found in the browser either. A test tries every role on every route against a policy written out by hand.</p> },
+    { title: "The live demo", body: <p>Sample accounts can&apos;t see or join a real shop, send mail or take a backup. On a public server the sample shops are rebuilt each night. New ones are made first, then the old ones are removed.</p> },
+    { title: "Backups and errors", body: <p>A backup is taken each night and the last seven are kept. A test restores one and compares every value. Server and browser errors can be announced to a chat channel, with the kind of error and the place but none of the shop&apos;s data.</p> },
+    { title: "Read further", body: <p>The <a href="/api/v1/docs">API documentation</a> is built from the same schemas that check each request. The <a href="/case-study">case study</a> covers the decisions behind this.</p> },
+  ]} />;
+}

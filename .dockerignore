@@ -1,0 +1,11 @@
+**/node_modules
+**/.next
+**/.next-e2e.nosync
+**/*.tsbuildinfo
+.data
+.env
+.env.local
+.git
+.claude
+**/.DS_Store
+e2e

@@ -1,0 +1,43 @@
+{
+  "name": "vyaparflow",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "db:generate": "npm run db:generate -w @vyapar/api",
+    "db:seed": "node scripts/dev.mjs --seed-only",
+    "db:reset": "node scripts/dev.mjs --reset",
+    "db:backup": "node scripts/backup.mjs backup",
+    "db:restore": "node scripts/backup.mjs restore",
+    "operator": "node scripts/backup.mjs operator",
+    "test": "npm test -w @vyapar/shared && npm test -w @vyapar/api",
+    "check:languages": "node scripts/check-languages.mjs",
+    "check:live": "node scripts/check-live.mjs",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build -w @vyapar/web",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.0.0",
+    "embedded-postgres": "19.0.0-beta.20",
+    "tsx": "^4.23.0",
+    "typescript": "~5.9.0",
+    "vitest": "^5.1.0"
+  },
+  "allowScripts": {
+    "@embedded-postgres/darwin-arm64@19.0.0-beta.20": true,
+    "esbuild@0.28.2": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.18.20": true
+  }
+}

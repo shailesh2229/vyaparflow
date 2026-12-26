@@ -1,0 +1,136 @@
+@import "tailwindcss";
+@import "@fontsource-variable/anek-latin/standard.css";
+@import "@fontsource-variable/anek-devanagari/standard.css";
+@import "@fontsource-variable/anek-gujarati/standard.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+  The look comes from the bahi-khata, the red cloth-bound ledger of Indian shops:
+  a madder cover, white stitching, ruled white pages, black ink, and red for what is owed.
+*/
+@theme {
+  --font-sans: "Anek Latin Variable", "Anek Devanagari Variable", "Anek Gujarati Variable", system-ui, sans-serif;
+
+  --color-cover: #7d1728;
+  --color-cover-deep: #5f0f1d;
+  --color-cover-lift: #94243a;
+  --color-thread: #f7e9dc;
+  --color-marigold: #f4ab1f;
+  --color-marigold-deep: #dd9509;
+
+  --color-desk: #f3f2f5;
+  --color-page: #ffffff;
+  --color-ink: #1e1a22;
+  --color-ink-2: #5d5664;
+  --color-ink-3: #6d6675;
+  --color-rule: #e5e2e9;
+  --color-rule-2: #d3cfd9;
+  --color-wash: #f8f7f9;
+
+  /* Filled dark controls, and what sits on them. They swap in the dark theme; ink on marigold never does. */
+  --color-solid: #1e1a22;
+  --color-solid-2: #37313d;
+  --color-on-solid: #ffffff;
+  --color-on-accent: #1e1a22;
+  --color-madder: #7d1728;
+  --color-tip: #1e1a22;
+  --color-scrim: rgb(24 19 29 / 0.5);
+
+  --color-good: #08714e;
+  --color-good-wash: #e3f4ec;
+  --color-warn: #8f5200;
+  --color-warn-wash: #fdf0d5;
+  --color-bad: #b3261e;
+  --color-bad-wash: #fceae8;
+  --color-info: #3a52b0;
+  --color-info-wash: #e9edfb;
+
+  --color-c1: #a8233a;
+  --color-c2: #00907f;
+  --color-c3: #d99100;
+  --color-c4: #4a63c0;
+
+  --shadow-pop: 0 1px 2px rgb(30 26 34 / 0.06), 0 12px 32px -8px rgb(30 26 34 / 0.22);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Ink on a black desk, by lamplight. Chart steps are their own set, checked against this page colour. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-cover: #6b1423;
+  --color-desk: #141117;
+  --color-page: #1f1b24;
+  --color-ink: #f1edf4;
+  --color-ink-2: #b9b1c1;
+  --color-ink-3: #988fa2;
+  --color-rule: #332d39;
+  --color-rule-2: #494251;
+  --color-wash: #262130;
+  --color-solid: #f1edf4;
+  --color-solid-2: #ffffff;
+  --color-on-solid: #1e1a22;
+  --color-madder: #f39aa9;
+  --color-tip: #3a3441;
+  --color-scrim: rgb(5 3 7 / 0.66);
+  --color-good: #62d3a6;
+  --color-good-wash: #15342a;
+  --color-warn: #f2bd62;
+  --color-warn-wash: #3b2b10;
+  --color-bad: #ff958b;
+  --color-bad-wash: #43201f;
+  --color-info: #a3b5ff;
+  --color-info-wash: #262f51;
+  --color-c1: #d8445e;
+  --color-c2: #22ab9a;
+  --color-c3: #bd7d0a;
+  --color-c4: #6f88ee;
+  --shadow-pop: 0 0 0 1px rgb(255 255 255 / 0.05), 0 16px 40px -8px rgb(0 0 0 / 0.7);
+}
+
+@layer base {
+  html { background: var(--color-desk); color: var(--color-ink); -webkit-font-smoothing: antialiased; scroll-padding-top: 5rem; }
+  body { font-size: 0.9375rem; line-height: 1.5; font-family: var(--font-sans); }
+  /* A wide table or chip row scrolls inside its cell instead of widening the page. */
+  :where(.grid) > * { min-width: 0; }
+  h1, h2, h3 { font-stretch: 90%; font-weight: 650; line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; }
+  button, [role="button"], label[for], select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  ::selection { background: var(--color-marigold); color: var(--color-on-accent); }
+  :focus-visible { outline: 2px solid var(--color-info); outline-offset: 2px; }
+  input[type="number"] { appearance: textfield; }
+  input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+  input[type="search"]::-webkit-search-cancel-button { appearance: none; }
+}
+
+/* Digits line up only where they are read down a column. */
+@utility num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+@utility tnum { font-variant-numeric: tabular-nums; }
+/* A computer screen with room for the whole bill at once. */
+@custom-variant tall { @media (min-width: 64rem) and (min-height: 55rem) { @slot; } }
+/* iPhones zoom the whole page in when a field smaller than 16px is tapped, and leave it zoomed. */
+@media (pointer: coarse) { input, select, textarea { font-size: 1rem !important; } }
+@utility no-bar { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+/* The running stitch down the ledger's spine. */
+@utility stitch-x { background-image: repeating-linear-gradient(90deg, var(--color-thread) 0 9px, transparent 9px 17px); height: 2px; border-radius: 2px; }
+@utility stitch-y { background-image: repeating-linear-gradient(180deg, var(--color-thread) 0 9px, transparent 9px 17px); width: 2px; border-radius: 2px; }
+@utility cloth {
+  background-color: var(--color-cover);
+  background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.022) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.045) 0 1px, transparent 1px 3px);
+}
+
+@utility select-caret { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%238a8292' stroke-width='1.8'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; }
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(8px) scale(0.985); } }
+@keyframes slide { from { transform: translateX(100%); } }
+@keyframes slide-up { from { transform: translateY(100%); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
+@utility skeleton { background: linear-gradient(90deg, var(--color-rule) 25%, var(--color-wash) 50%, var(--color-rule) 75%) 0 0 / 200% 100%; animation: shimmer 1.6s linear infinite; border-radius: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
