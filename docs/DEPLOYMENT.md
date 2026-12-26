@@ -9,7 +9,7 @@ The public demo runs on Vercel's free plan at https://vyaparflow-plum.vercel.app
 - **Database**: Neon's free plan, in the same region as the API (Singapore). The container creates new tables when it starts. It uses `DATABASE_URL_UNPOOLED` when there is one, because the nightly work holds a lock on its connection.
 - **Settings**: `WEB_ORIGIN`, `BILLING_WEBHOOK_SECRET` and `CRON_SECRET` as below, `DEMO_MODE=true`, and `NEXT_PUBLIC_SOCKET_URL=/`. A changed setting only counts after a new deployment.
 - **Nightly work**: the container stops after a few quiet minutes, so Vercel calls `/api/v1/tasks/nightly` once a night, between 3:30 and 4:30 in India. Morning summary mails are the exception: they go out after 8:00, so only if someone has the site open. The first visit after a quiet spell waits a few seconds.
-- **Live updates**: Vercel closes a connection after five minutes and the browser opens a new one. Under heavy traffic Vercel may run several containers, and a live update only reaches people on the same one. Others see it when their page next refreshes.
+- **Live updates**: Vercel closes a connection after five minutes and the browser opens a new one. Vercel may run several containers at once. They pass live updates to each other through Postgres (`LISTEN`/`NOTIFY`), which needs a direct connection, not a pooled one.
 - **Backups**: the container has no lasting disk, so the app's own backups are off. Neon's free plan keeps only a short history. For a real shop, run `npm run db:backup` against the database on a schedule.
 
 ## What it needs

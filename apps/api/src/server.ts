@@ -4,7 +4,7 @@ import { pool } from "./db/client.ts";
 import { env } from "./env.ts";
 import { startWorker } from "./jobs.ts";
 import { describe, report } from "./lib/monitor.ts";
-import { startRealtime } from "./realtime.ts";
+import { startRealtime, stopRealtime } from "./realtime.ts";
 
 const server = createServer(createApp());
 startRealtime(server);
@@ -18,6 +18,7 @@ for (const s of ["SIGINT", "SIGTERM"] as const) process.on(s, () => {
   if (closing) return;
   closing = true;
   stopWorker();
+  void stopRealtime();
   server.closeAllConnections();
   server.close(() => void pool.end().finally(() => process.exit(0)));
   setTimeout(() => process.exit(0), 3000).unref();
