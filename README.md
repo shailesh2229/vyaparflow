@@ -2,6 +2,8 @@
 
 [![Tests](https://github.com/shailesh2229/vyaparflow/actions/workflows/ci.yml/badge.svg)](https://github.com/shailesh2229/vyaparflow/actions/workflows/ci.yml)
 
+**[Open the live demo](https://vyaparflow-plum.vercel.app)**. No sign-up: press **Try Live Demo** and pick a role.
+
 Billing, stock, customer khata, purchases, expenses and reports for Indian shops. Each business's data is kept separate, and each person sees only what their role allows.
 
 [![A sale being saved with part of it on the customer's khata](apps/web/public/walkthrough/poster.jpg)](apps/web/public/walkthrough/walkthrough.mp4)

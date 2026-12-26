@@ -1,10 +1,20 @@
 # Deployment
 
-VyaparFlow has not been deployed yet. This is the order to do it in, and how to tell that each part works.
+The public demo runs on Vercel's free plan at https://vyaparflow-plum.vercel.app. This explains that setup, how to run it anywhere else, and how to tell that each part works.
+
+## On Vercel
+
+`vercel.json` puts both parts behind one address: the web app, and the API as a container (the last stage of the `Dockerfile`). A push to `main` deploys both.
+
+- **Database**: Neon's free plan, in the same region as the API (Singapore). The container creates new tables when it starts. It uses `DATABASE_URL_UNPOOLED` when there is one, because the nightly work holds a lock on its connection.
+- **Settings**: `WEB_ORIGIN`, `BILLING_WEBHOOK_SECRET` and `CRON_SECRET` as below, `DEMO_MODE=true`, and `NEXT_PUBLIC_SOCKET_URL=/`. A changed setting only counts after a new deployment.
+- **Nightly work**: the container stops after a few quiet minutes, so Vercel calls `/api/v1/tasks/nightly` once a night, between 3:30 and 4:30 in India. Morning summary mails are the exception: they go out after 8:00, so only if someone has the site open. The first visit after a quiet spell waits a few seconds.
+- **Live updates**: Vercel closes a connection after five minutes and the browser opens a new one. Under heavy traffic Vercel may run several containers, and a live update only reaches people on the same one. Others see it when their page next refreshes.
+- **Backups**: the container has no lasting disk, so the app's own backups are off. Neon's free plan keeps only a short history. For a real shop, run `npm run db:backup` against the database on a schedule.
 
 ## What it needs
 
-- A host that keeps the API running all the time. It holds live connections, sends queued mail and runs the nightly work, so a host that only runs code per request can serve the web app but not the API.
+- A host that runs the API as a long-lived process or container. It holds live connections and sends queued mail. If it stops when idle, something must call the nightly task.
 - Postgres 17, or the one in `compose.yaml`.
 - HTTPS. In production the session cookie is only sent over HTTPS, so signing in fails without it.
 - Two public addresses: one for the web app, and one for the API's live updates (or one address with `/socket.io` sent to the API).
@@ -17,6 +27,7 @@ VyaparFlow has not been deployed yet. This is the order to do it in, and how to 
 | `DATABASE_URL` | Yes | The production database |
 | `WEB_ORIGIN` | Yes | The web app's exact address, such as `https://shop.yourdomain.com`. Requests from other sites are refused, and links in emails use it |
 | `BILLING_WEBHOOK_SECRET` | Yes | At least 16 random characters. `openssl rand -hex 32` makes one |
+| `CRON_SECRET` | If the API stops when idle | At least 16 random characters. Lets a scheduler run the nightly work: `GET /api/v1/tasks/nightly` with `Authorization: Bearer <secret>` |
 | `RESEND_API_KEY`, `MAIL_FROM` | Yes | Password recovery, email confirmation and staff invitations. Without them no mail is sent |
 | `BACKUP_DIR` | Yes, unless the database host takes backups | A folder that survives a restart |
 | `ERROR_WEBHOOK_URL` | Recommended | A Slack or Discord incoming webhook for errors |
@@ -33,7 +44,7 @@ These are fixed when the **web app is built**, so changing one needs a new build
 | `NEXT_PUBLIC_SUPPORT_EMAIL` | Shown on the contact, privacy and terms pages. Until it is set, those pages say there is no address yet |
 | `NEXT_PUBLIC_GITHUB_URL`, `NEXT_PUBLIC_PORTFOLIO_URL` | Footer links. Left out until set |
 
-## Steps
+## Steps for another host
 
 1. Create the database, then create the tables: `npm run migrate -w @vyapar/api`.
 2. Start the API: `npm start -w @vyapar/api`.
