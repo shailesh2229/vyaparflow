@@ -91,7 +91,7 @@ test("the sample operator can look but not touch, and a real shop never appears"
   await register(owner, shop);
   await demo(page, "operator");
   await page.goto("/admin");
-  await expect(page.getByText("Karnavati Dairy").first()).toBeVisible();
+  await expect(page.getByText("Namuna Dairy").first()).toBeVisible();
   await expect(page.getByText(shop)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Back up now" })).toHaveCount(0);
   await owner.context().close();

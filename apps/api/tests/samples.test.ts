@@ -30,11 +30,17 @@ describe("the sample shops look after themselves", () => {
     const visitor = await enter("owner");
     expect(visitor.status).toBe(200);
     // The answer names the shop, so the browser can ask for its figures straight away.
-    expect((await visitor.get(`/organizations/${visitor.orgId}`)).body.name).toBe("Karnavati Dairy");
+    expect((await visitor.get(`/organizations/${visitor.orgId}`)).body.name).toBe("Namuna Dairy");
     await visitor.post(`/organizations/${visitor.orgId}/customers`, { name: "Something a visitor typed" });
 
-    // Fresh ones are left alone, whatever the hour.
+    // Fresh ones are left alone, whatever the hour, unless the main shop goes by another name.
     expect(await d.refreshSamples()).toBe(false);
+    await c.pool.query("update organizations set name = 'Old name' where id = $1", [visitor.orgId]);
+    expect(await d.samplesDue(), "another name, but a visitor is here").toBe(false);
+    await c.pool.query("update sessions set last_seen_at = now() - interval '1 hour'");
+    expect(await d.samplesDue(), "another name, and nobody is here").toBe(true);
+    await c.pool.query("update organizations set name = 'Namuna Dairy' where id = $1", [visitor.orgId]);
+    expect(await d.samplesDue(), "our name again").toBe(false);
     await c.pool.query("update users set created_at = '2026-01-01T06:00:00Z' where is_demo");
     await c.pool.query("update sessions set last_seen_at = '2026-01-01T06:00:00Z'");
     const day2 = "2026-01-02T";

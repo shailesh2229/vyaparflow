@@ -53,7 +53,7 @@ export function DemoRoles({ className }: { className?: string }) {
 export function TryDemo({ className, variant = "accent", size = "lg", children = "Try Live Demo" }: { className?: string; variant?: "accent" | "primary" | "outline"; size?: "md" | "lg"; children?: string }) {
   const [open, setOpen] = useState(false), health = useQuery<{ demo: boolean }>({ queryKey: ["health"], queryFn: () => api("/health"), enabled: open });
   return <><Button variant={variant} size={size} className={className} onClick={() => setOpen(true)}>{children}</Button>
-    <Modal open={open} onClose={() => setOpen(false)} wide title="Who would you like to be?" sub="Karnavati Dairy is a made-up shop with three months of trade. No account needed.">{health.data && !health.data.demo ? <p className="py-6 text-center text-ink-2">{t("The live demo is switched off on this server.")}</p> : <DemoRoles />}</Modal></>;
+    <Modal open={open} onClose={() => setOpen(false)} wide title="Who would you like to be?" sub="Namuna Dairy is a made-up shop with three months of trade. No account needed.">{health.data && !health.data.demo ? <p className="py-6 text-center text-ink-2">{t("The live demo is switched off on this server.")}</p> : <DemoRoles />}</Modal></>;
 }
 export function DemoBar() {
   const { me, org } = useOrg(), { busy, enter } = useEnter(), [leaving, setLeaving] = useState(false);

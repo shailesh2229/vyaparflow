@@ -2,7 +2,7 @@ import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import { env } from "../env.ts";
 import { dropUser } from "../realtime.ts";
 import { db, pool, rows, t } from "./client.ts";
-import { openSamples } from "./seed.ts";
+import { DAIRY, openSamples } from "./seed.ts";
 
 const LOCK = 727_001, HOUR = 36e5;
 /** Shops where everyone is a sample account. One real member is enough to leave a shop alone. */
@@ -23,14 +23,16 @@ export async function replaceSamples() {
   for (const id of people) dropUser(id);
 }
 
-/** Once a night, in the quiet hours, and not under a visitor's hands. After three days it stops waiting for a quiet moment. */
+/** Once a night, in the quiet hours, and not under a visitor's hands. After three days it stops waiting for a quiet moment.
+ * A main shop with another name than ours was renamed in the code or by a visitor, so it is replaced as soon as nobody is using it. */
 export async function samplesDue(now = new Date()) {
   const [s] = await rows<{ age: number | null }>(db, sql`select extract(epoch from ${now.toISOString()}::timestamptz - min(created_at)) / 3600 as age from users where is_demo`);
   if (s!.age === null) return true;
-  if (s!.age < 20) return false;
   if (s!.age > 72) return true;
+  const ours = await db.select({ id: t.organizations.id }).from(t.organizations).where(and(inArray(t.organizations.id, (await sampleShops()).map((x) => x.id)), eq(t.organizations.name, DAIRY.name))).limit(1);
+  if (ours.length && s!.age < 20) return false;
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }).format(now));
-  if ((hour < 3 || hour > 5) && s!.age < 44) return false;
+  if (ours.length && (hour < 3 || hour > 5) && s!.age < 44) return false;
   const busy = await db.select({ id: t.sessions.id }).from(t.sessions).innerJoin(t.users, eq(t.users.id, t.sessions.userId)).where(and(eq(t.users.isDemo, true), gt(t.sessions.lastSeenAt, new Date(+now - HOUR / 3)))).limit(1);
   return !busy.length;
 }

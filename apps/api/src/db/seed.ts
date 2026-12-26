@@ -24,8 +24,9 @@ type Shop = {
   items: Item[]; suppliers: [string, string][]; customers: [string, string, string][]; walkIns: number; expenses: { category: string; amount: number; every: number; note: string }[]; short: string[];
 };
 
-const DAIRY: Shop = {
-  name: "Karnavati Dairy", category: "Dairy", phone: "079 4000 1200", email: "hello@karnavati.example", address: "12 Relief Road, Ahmedabad 380001", gstin: "24ABCDE1234F1Z5", plan: "business", days: 95, bills: [6, 13], walkIns: 0.55,
+/** "Namuna" means sample. The shops here are invented, so never give one the name of a real business. */
+export const DAIRY: Shop = {
+  name: "Namuna Dairy", category: "Dairy", phone: "079 4000 1200", email: "hello@namuna.example", address: "12 Relief Road, Ahmedabad 380001", gstin: "24ABCDE1234F1Z5", plan: "business", days: 95, bills: [6, 13], walkIns: 0.55,
   suppliers: [["Sabar Milk Union", "98250 11001"], ["Anand Dairy Supply", "98250 11002"], ["Gokul Packaging", "98250 11003"]],
   customers: [["Hotel Swagat", "98980 22001", "Hotel"], ["Meera Tiffins", "98980 22002", "Caterer"], ["Jalaram Farsan", "98980 22003", "Retailer"], ["Annapurna Canteen", "98980 22004", "Caterer"], ["Kiran Desai", "98980 22005", "Household"], ["Farida Khan", "98980 22006", "Household"], ["Blue Kettle Café", "98980 22007", "Hotel"], ["Joshi Sweets", "98980 22008", "Retailer"], ["Suresh Parmar", "98980 22009", "Household"], ["Little Oaks School", "98980 22010", "Institution"], ["Priya Nair", "98980 22011", "Household"], ["Ganesh Tea Stall", "98980 22012", "Retailer"]],
   items: [

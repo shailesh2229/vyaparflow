@@ -59,7 +59,7 @@ export default {
   "Switch role": "भूमिका बदलें",
   "Exit demo": "डेमो बंद करें",
   "Who would you like to be?": "आप कौन बनना चाहेंगे?",
-  "Karnavati Dairy is a made-up shop with three months of trade. No account needed.": "कर्णावती डेयरी तीन महीने के कारोबार वाली एक नमूना दुकान है। खाते की ज़रूरत नहीं।",
+  "Namuna Dairy is a made-up shop with three months of trade. No account needed.": "नमूना डेयरी तीन महीने के कारोबार वाली एक नमूना दुकान है। खाते की ज़रूरत नहीं।",
   "See the shop as": "दुकान इस रूप में देखें",
   "Owner": "मालिक",
   "Manager": "मैनेजर",
